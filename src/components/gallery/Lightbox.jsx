@@ -64,8 +64,8 @@ export default function Lightbox({ isOpen, onClose, items = [], activeIndex = 0,
             {currentItem.category} • {activeIndex + 1} of {items.length}
           </span>
           <h4 className="font-serif text-xl font-bold">{currentItem.title}</h4>
-          {currentItem.caption && (
-            <p className="text-xs text-gray-300 max-w-xl">{currentItem.caption}</p>
+          {(currentItem.caption || currentItem.description) && (
+            <p className="text-xs text-gray-300 max-w-xl">{currentItem.caption || currentItem.description}</p>
           )}
         </div>
       </div>
