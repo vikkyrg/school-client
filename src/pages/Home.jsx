@@ -6,7 +6,6 @@ import AcademicJourney from '../components/home/AcademicJourney';
 import WhyStracey from '../components/home/WhyStracey';
 import CampusShowcase from '../components/home/CampusShowcase';
 import GalleryPreview from '../components/home/GalleryPreview';
-import NewsPreview from '../components/home/NewsPreview';
 import AdmissionsCTA from '../components/home/AdmissionsCTA';
 
 export default function Home() {
@@ -19,7 +18,6 @@ export default function Home() {
       <WhyStracey />
       <CampusShowcase />
       <GalleryPreview />
-      <NewsPreview />
       <AdmissionsCTA />
     </div>
   );

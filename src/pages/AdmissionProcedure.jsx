@@ -1,21 +1,38 @@
 import PageBanner from '../components/common/PageBanner';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Container from '../components/common/Container';
 import SectionHeading from '../components/common/SectionHeading';
 import Breadcrumb from '../components/common/Breadcrumb';
 import Button from '../components/common/Button';
+import api from '../services/api';
 import { CheckCircle2, FileText, AlertCircle, ArrowRight } from 'lucide-react';
 
 export default function AdmissionProcedure() {
-  const documents = [
-    "Original Transfer Certificate (TC) from the previous school/college",
-    "Marks Card / Statement of marks of the qualifying examination (SSLC / 10th standard)",
-    "Conduct & Character Certificate from the Head of the Institution last attended",
-    "Copy of Student Aadhar Card and Parent Identification",
-    "Passport-size recent photographs (4 copies)",
-    "Caste and Income Certificate (where applicable for government scholarship eligibility)",
-    "Migration Certificate (for students coming from boards other than Karnataka SSLC/ICSE/CBSE)"
-  ];
+  const [documents, setDocuments] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    let mounted = true;
+    const fetchEligibility = async () => {
+      try {
+        const res = await api.get('/admission-eligibility');
+        if (mounted && res.data?.success) {
+          setDocuments(res.data.data || []);
+        }
+      } catch (err) {
+        if (mounted) {
+          setError(err.response?.data?.message || 'Unable to load required documents checklist.');
+        }
+      } finally {
+        if (mounted) setLoading(false);
+      }
+    };
+    fetchEligibility();
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   return (
     <div>
@@ -66,12 +83,29 @@ export default function AdmissionProcedure() {
               </p>
 
               <div className="space-y-2.5">
-                {documents.map((doc, idx) => (
-                  <div key={idx} className="flex items-start gap-3 p-3.5 rounded-lg bg-[#F1F3F0]/60 border border-gray-200">
-                    <CheckCircle2 className="w-5 h-5 text-[#547D68] shrink-0 mt-0.5" />
-                    <span className="text-sm text-[#17344E]">{doc}</span>
+                {loading ? (
+                  Array.from({ length: 5 }).map((_, idx) => (
+                    <div key={idx} className="h-12 rounded-lg bg-gray-200/70 animate-pulse" />
+                  ))
+                ) : error ? (
+                  <div className="p-4 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700">
+                    {error}
                   </div>
-                ))}
+                ) : documents.length === 0 ? (
+                  <p className="text-sm text-[#646B73]">No checklist items available at the moment.</p>
+                ) : (
+                  documents.map((doc) => (
+                    <div key={doc._id} className="flex items-start gap-3 p-3.5 rounded-lg bg-[#F1F3F0]/60 border border-gray-200">
+                      <CheckCircle2 className="w-5 h-5 text-[#547D68] shrink-0 mt-0.5" />
+                      <div>
+                        <span className="text-sm text-[#17344E]">{doc.title}</span>
+                        {doc.description && (
+                          <p className="text-xs text-[#646B73] mt-0.5">{doc.description}</p>
+                        )}
+                      </div>
+                    </div>
+                  ))
+                )}
               </div>
             </div>
 

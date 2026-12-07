@@ -20,8 +20,12 @@ import Activities from './pages/Activities';
 import Infrastructure from './pages/Infrastructure';
 import Events from './pages/Events';
 import News from './pages/News';
+import NewsDetail from './pages/NewsDetail';
+import Announcements from './pages/Announcements';
+import Calendar from './pages/Calendar';
 import StaffDirectory from './pages/StaffDirectory';
 import Achievements from './pages/Achievements';
+import AchievementCategory from './pages/AchievementCategory';
 import Alumni from './pages/Alumni';
 import Downloads from './pages/Downloads';
 import FAQs from './pages/FAQs';
@@ -59,11 +63,17 @@ export default function App() {
         <Route path="infrastructure" element={<Infrastructure />} />
         <Route path="gallery" element={<Gallery />} />
         <Route path="achievements" element={<Achievements />} />
+        <Route path="achievements/academic" element={<AchievementCategory category="academic" />} />
+        <Route path="achievements/cultural" element={<AchievementCategory category="cultural" />} />
+        <Route path="achievements/sports" element={<AchievementCategory category="sports" />} />
         <Route path="alumni" element={<Alumni />} />
         
         {/* News, Events & Downloads */}
         <Route path="news" element={<News />} />
+        <Route path="news/:id" element={<NewsDetail />} />
         <Route path="events" element={<Events />} />
+        <Route path="announcements" element={<Announcements />} />
+        <Route path="calendar" element={<Calendar />} />
         <Route path="downloads" element={<Downloads />} />
         <Route path="staff" element={<StaffDirectory />} />
         <Route path="careers" element={<Careers />} />

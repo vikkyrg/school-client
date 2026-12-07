@@ -87,13 +87,10 @@ export default function PreUniversity() {
                     <p>
                       <strong className="text-[#17344E]">Recommended Career Paths:</strong> {comb.careerPath}
                     </p>
-                    <p>
-                      <strong className="text-[#17344E]">Approximate Annual Fee:</strong> {comb.feeRange}
-                    </p>
                   </div>
 
                   <div className="pt-2">
-                    <Button to="/admission-enquiry" variant="outline" size="sm" icon={ArrowRight}>
+                    <Button to={`/admission-enquiry?division=${comb.code.toLowerCase()}`} variant="outline" size="sm" icon={ArrowRight}>
                       Enquire for {comb.code}
                     </Button>
                   </div>

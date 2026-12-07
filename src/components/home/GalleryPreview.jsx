@@ -1,12 +1,33 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { ArrowRight, Image as ImageIcon } from 'lucide-react';
 import Container from '../common/Container';
 import SectionHeading from '../common/SectionHeading';
 import Button from '../common/Button';
-import { galleryItems } from '../../data/gallery';
+import api from '../../services/api';
+
+const API_BASE = import.meta.env.VITE_API_URL || '/api';
 
 export default function GalleryPreview() {
-  const previewItems = galleryItems.slice(0, 6);
+  const [previewItems, setPreviewItems] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let mounted = true;
+    api
+      .get('/gallery', { params: { page: 1, limit: 6 } })
+      .then((res) => {
+        if (mounted && res.data?.success) {
+          setPreviewItems(res.data.data || []);
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (mounted) setLoading(false);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   return (
     <section className="py-20 bg-gradient-to-b from-[#F1F3F5] via-[#EFF2F5] to-[#EAEFF3] relative overflow-hidden select-none">
@@ -71,18 +92,33 @@ export default function GalleryPreview() {
           </Button>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {previewItems.map((item) => (
-            <div
-              key={item.id}
-              className="relative rounded-2xl overflow-hidden shadow-sm group bg-white border border-gray-200 aspect-[4/3]"
-            >
-              <img
-                src={item.image}
-                alt={item.title}
-                loading="lazy"
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-              />
+        {loading ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {Array.from({ length: 6 }).map((_, idx) => (
+              <div key={idx} className="rounded-2xl bg-gray-200/70 aspect-[4/3] animate-pulse" />
+            ))}
+          </div>
+        ) : previewItems.length === 0 ? (
+          <div className="text-center py-12 rounded-2xl bg-white/70 border border-gray-200 text-[#646B73]">
+            <ImageIcon className="w-8 h-8 text-[#C9A66B] mx-auto mb-2" />
+            <p className="text-sm font-medium">Gallery photos will appear here soon.</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {previewItems.map((item) => (
+              <div
+                key={item._id}
+                className="relative rounded-2xl overflow-hidden shadow-sm group bg-white border border-gray-200 aspect-[4/3]"
+              >
+                <img
+                  src={`${API_BASE}/gallery/${item._id}/image`}
+                  alt={item.title}
+                  loading="lazy"
+                  onError={(e) => {
+                    e.currentTarget.style.display = 'none';
+                  }}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
               <div className="absolute inset-0 bg-gradient-to-t from-[#17344E]/90 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-5 text-white">
                 <span className="text-[11px] font-bold uppercase text-[#C9A66B] tracking-wider mb-1">
                   {item.category}
@@ -91,12 +127,13 @@ export default function GalleryPreview() {
                   {item.title}
                 </h4>
                 <p className="text-xs text-gray-300 mt-1 line-clamp-2">
-                  {item.caption}
+                  {item.description || item.caption}
                 </p>
               </div>
             </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </Container>
     </section>
   );

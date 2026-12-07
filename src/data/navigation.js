@@ -19,18 +19,16 @@ export const navigationLinks = [
       { label: "Admission Information", path: "/admissions" },
       { label: "Admission Procedure", path: "/admission-procedure" },
       { label: "Eligibility", path: "/admission-procedure" },
-      { label: "Fees Structure", path: "/fees-structure" },
-      { label: "Admission Enquiry", path: "/admission-enquiry" }
+      { label: "Fees Structure", path: "/fees-structure" }
     ]
   },
   {
-    label: "Campus Life",
-    path: "/activities",
+    label: "Achievements",
+    path: "/achievements/academic",
     dropdown: [
-      { label: "Activities", path: "/activities" },
-      { label: "Sports", path: "/activities" },
-      { label: "Cultural Activities", path: "/activities" },
-      { label: "Infrastructure", path: "/infrastructure" }
+      { label: "Academic Achievements", path: "/achievements/academic" },
+      { label: "Cultural Achievements", path: "/achievements/cultural" },
+      { label: "Sports Achievements", path: "/achievements/sports" }
     ]
   },
   { label: "Gallery", path: "/gallery" },
@@ -40,8 +38,8 @@ export const navigationLinks = [
     dropdown: [
       { label: "News", path: "/news" },
       { label: "Events", path: "/events" },
-      { label: "Announcements", path: "/news" },
-      { label: "Calendar", path: "/events" }
+      { label: "Announcements", path: "/announcements" },
+      { label: "Calendar", path: "/calendar" }
     ]
   },
   { label: "Contact", path: "/contact" }

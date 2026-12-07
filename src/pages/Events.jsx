@@ -1,79 +1,79 @@
+import React, { useEffect, useState } from 'react';
+import { Calendar, Clock, MapPin, CalendarDays } from 'lucide-react';
 import PageBanner from '../components/common/PageBanner';
-import React from 'react';
 import Container from '../components/common/Container';
-import SectionHeading from '../components/common/SectionHeading';
 import Breadcrumb from '../components/common/Breadcrumb';
-import { eventsData } from '../data/news';
-import { Calendar, Clock, MapPin, ArrowRight } from 'lucide-react';
+import api from '../services/api';
+
+const API_BASE = import.meta.env.VITE_API_URL || '/api';
 
 export default function Events() {
+  const [items, setItems] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    api
+      .get('/events')
+      .then((res) => setItems(res.data?.data || []))
+      .catch((err) => setError(err.response?.data?.message || 'Unable to load events.'))
+      .finally(() => setLoading(false));
+  }, []);
+
   return (
     <div>
-      <PageBanner
-        eyebrow="Schedule & Calendar"
-        title="Upcoming Campus Events"
-        subtitle="Mark your calendar for upcoming academic symposia, examination timetables, cultural festivals, and parent-teacher meetings."
-      />
-
-      <Breadcrumb items={[{ label: 'News & Events', to: '/news' }, { label: 'Events Calendar' }]} />
-
+      <PageBanner eyebrow="Campus Happenings" title="School Events" subtitle="Upcoming celebrations, competitions, and institutional programs at Stracey Memorial." />
+      <Breadcrumb items={[{ label: 'News & Events', to: '/events' }, { label: 'Events' }]} />
       <div className="py-16 bg-white">
         <Container>
-          <SectionHeading
-            badge="Institutional Diary"
-            title="Events, Symposia & Examinations"
-            subtitle="Stay up to date with key scholastic dates and co-curricular highlights."
-            centered
-          />
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mt-12">
-            {eventsData.map((evt) => (
-              <div
-                key={evt.id}
-                className="rounded-2xl overflow-hidden bg-[#FAFAF7] border border-gray-200 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col group"
-              >
-                <div className="h-52 overflow-hidden relative">
-                  <img
-                    src={evt.image}
-                    alt={evt.title}
-                    loading="lazy"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                  <div className="absolute top-4 left-4 bg-[#C9A66B] text-[#17344E] px-3 py-1 rounded text-xs font-bold uppercase tracking-wider">
-                    {evt.category}
-                  </div>
-                </div>
-
-                <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
-                  <div>
-                    <div className="flex items-center gap-2 text-xs font-semibold text-[#234E78] mb-2">
+          {loading ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {[1, 2, 3].map((i) => <div key={i} className="h-80 rounded-2xl bg-gray-200/70 animate-pulse" />)}
+            </div>
+          ) : error ? (
+            <p className="text-center text-sm text-red-600 py-12">{error}</p>
+          ) : items.length === 0 ? (
+            <div className="text-center py-14 rounded-2xl bg-[#FAFAF7] border border-gray-200 text-[#646B73]">
+              <CalendarDays className="w-9 h-9 text-[#C9A66B] mx-auto mb-2" />
+              <p className="text-sm font-medium">No upcoming events scheduled at the moment.</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {items.map((item) => (
+                <article key={item._id} className="group rounded-2xl bg-[#FAFAF7] border border-gray-200 overflow-hidden shadow-sm hover:shadow-lg transition-all flex flex-col">
+                  {item.hasImage && (
+                    <div className="h-48 overflow-hidden bg-gray-100">
+                      <img src={`${API_BASE}/events/${item._id}/image`} alt={item.title} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                    </div>
+                  )}
+                  <div className="p-6 flex-1 flex flex-col space-y-2">
+                    <div className="flex items-center gap-1.5 text-xs text-[#9A7B45] font-semibold">
                       <Calendar className="w-3.5 h-3.5" />
-                      <span>{evt.date}</span>
+                      <span>{new Date(item.eventDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
                     </div>
-
-                    <h3 className="font-serif text-xl font-bold text-[#17344E]">
-                      {evt.title}
-                    </h3>
-
-                    <p className="mt-2 text-sm text-[#646B73] leading-relaxed">
-                      {evt.description}
-                    </p>
+                    <h3 className="font-serif text-xl font-bold text-[#17344E]">{item.title}</h3>
+                    <p className="text-xs text-[#646B73] leading-relaxed flex-1">{item.description}</p>
+                    {(item.startTime || item.venue) && (
+                      <div className="pt-2 border-t border-gray-200 space-y-1 text-xs text-[#646B73]">
+                        {item.startTime && (
+                          <div className="flex items-center gap-1.5">
+                            <Clock className="w-3.5 h-3.5 text-[#234E78]" />
+                            <span>{item.startTime}{item.endTime ? ` – ${item.endTime}` : ''}</span>
+                          </div>
+                        )}
+                        {item.venue && (
+                          <div className="flex items-center gap-1.5">
+                            <MapPin className="w-3.5 h-3.5 text-[#234E78]" />
+                            <span>{item.venue}</span>
+                          </div>
+                        )}
+                      </div>
+                    )}
                   </div>
-
-                  <div className="pt-3 border-t border-gray-200/60 text-xs text-[#646B73] space-y-1">
-                    <div className="flex items-center gap-1.5">
-                      <Clock className="w-3.5 h-3.5 text-[#C9A66B]" />
-                      <span>{evt.time}</span>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <MapPin className="w-3.5 h-3.5 text-[#C9A66B]" />
-                      <span>{evt.location}</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
+                </article>
+              ))}
+            </div>
+          )}
         </Container>
       </div>
     </div>

@@ -1,20 +1,40 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { useSearchParams } from 'react-router-dom';
 import { CheckCircle2, AlertCircle, Loader2, Send } from 'lucide-react';
 import Button from '../common/Button';
 import api from '../../services/api';
 
+const DIVISION_MAP = {
+  nursery: 'Nursery',
+  primary: 'Primary School (Class 1-7)',
+  'high-school': 'High School (Class 8-10)',
+  pcmb: 'PUC Science (PCMB)',
+  pcmc: 'PUC Science (PCMC)',
+  ceba: 'PUC Commerce (CEBA)',
+  heba: 'PUC Commerce (HEBA)',
+  seba: 'PUC Commerce (SEBA)',
+};
+
 export default function AdmissionEnquiryForm() {
-  const { register, handleSubmit, reset, formState: { errors } } = useForm();
+  const { register, handleSubmit, reset, setValue, formState: { errors } } = useForm();
+  const [searchParams] = useSearchParams();
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+
+  useEffect(() => {
+    const divisionParam = searchParams.get('division')?.toLowerCase().trim();
+    if (divisionParam && DIVISION_MAP[divisionParam]) {
+      setValue('applyingFor', DIVISION_MAP[divisionParam]);
+    }
+  }, [searchParams, setValue]);
 
   const onSubmit = async (data) => {
     setLoading(true);
     setErrorMessage('');
     try {
-      await api.post('/enquiries', data);
+      await api.post('/admission-enquiries', data);
       setSuccess(true);
       reset();
     } catch (err) {

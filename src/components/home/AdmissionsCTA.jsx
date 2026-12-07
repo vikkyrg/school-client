@@ -272,17 +272,6 @@ export default function AdmissionsCTA() {
 
                 </div>
 
-                {/* Bottom: Download Application PDF (Full-width white button) */}
-                <div className="pt-2">
-                  <button
-                    onClick={handleDownloadApp}
-                    className="w-full flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-[12px] bg-white hover:bg-gray-100 text-[#16324F] font-bold text-[14px] shadow-[0_4px_14px_rgba(0,0,0,0.15)] transition-all duration-200 active:scale-98 group/btn"
-                  >
-                    <Download className="w-4 h-4 text-[#16324F] stroke-[2.4] group-hover/btn:translate-y-0.5 transition-transform" />
-                    <span>Download Application PDF</span>
-                  </button>
-                </div>
-
               </div>
 
             </div>

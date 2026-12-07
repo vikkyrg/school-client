@@ -7,7 +7,8 @@ import Breadcrumb from '../components/common/Breadcrumb';
 import Button from '../components/common/Button';
 import ChronicleTimeline from '../components/common/ChronicleTimeline';
 import VisionMissionSection from '../components/common/VisionMissionSection';
-import { managementMembers, principalMessage } from '../data/institution';
+import AchievementsSection from '../components/common/AchievementsSection';
+import { principalMessage } from '../data/institution';
 import campusPhoto from '../assets/images/school.png';
 import {
   ArrowRight,
@@ -234,42 +235,8 @@ export default function About() {
       {/* Vision & Mission Section */}
       <VisionMissionSection />
 
-      <section id="management" className="scroll-mt-24 py-16 bg-[#FAFAF7] border-y border-gray-200">
-        <Container>
-          <SectionHeading
-            badge="Leadership Council"
-            title="Office Bearers & Managing Committee"
-            subtitle="Distinguished educators and administrators serving Stracey Memorial Education Society."
-            centered
-          />
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mt-10">
-            {managementMembers.map((member) => (
-              <div
-                key={member.id}
-                className="rounded-2xl overflow-hidden bg-white border border-gray-200 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col group"
-              >
-                <div className="h-64 overflow-hidden relative">
-                  <img
-                    src={member.image}
-                    alt={member.name}
-                    loading="lazy"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#17344E]/80 via-transparent to-transparent" />
-                  <div className="absolute bottom-3 left-3 right-3 text-white">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#C9A66B]">{member.role}</span>
-                  </div>
-                </div>
-                <div className="p-6 flex-1 space-y-3">
-                  <h3 className="font-serif text-xl font-bold text-[#17344E]">{member.name}</h3>
-                  <p className="text-xs text-[#234E78] font-semibold mt-0.5">{member.society}</p>
-                  <p className="text-xs text-[#646B73] leading-relaxed mt-2">{member.bio}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </Container>
-      </section>
+      {/* Achievements of the Society Section */}
+      <AchievementsSection />
 
       <section id="principal-message" className="scroll-mt-24 py-16 sm:py-20 lg:py-24 bg-[#F8FAFC] relative overflow-hidden select-none">
         

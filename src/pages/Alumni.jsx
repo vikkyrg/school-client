@@ -1,33 +1,38 @@
 import PageBanner from '../components/common/PageBanner';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Container from '../components/common/Container';
 import SectionHeading from '../components/common/SectionHeading';
 import Breadcrumb from '../components/common/Breadcrumb';
 import Button from '../components/common/Button';
-import { Users, GraduationCap, Award, HeartHandshake, ArrowRight } from 'lucide-react';
+import api from '../services/api';
+import { GraduationCap, ArrowRight } from 'lucide-react';
 
-const alumniStories = [
-  {
-    name: "Mr. N.A. Haris",
-    field: "Public Leadership & Governance",
-    batch: "Stracey High School Alumnus",
-    note: "Prominent public leader and legislator from Bengaluru, contributing extensively to civil welfare and educational support."
-  },
-  {
-    name: "Dr. Sheila D'Souza",
-    field: "Medicine & Healthcare",
-    batch: "PUC Science Stream",
-    note: "Consultant physician in Bengaluru actively supporting health check camps and student medical guidance."
-  },
-  {
-    name: "Mr. Arun Ramanathan",
-    field: "Technology & Software Architecture",
-    batch: "PUC Science (PCMC)",
-    note: "Tech executive leading cloud engineering initiatives and mentoring computer science aspirants at Stracey."
-  }
-];
+const API_BASE = import.meta.env.VITE_API_URL || '/api';
 
 export default function Alumni() {
+  const [alumni, setAlumni] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  const fetchAlumni = async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const res = await api.get('/alumni');
+      if (res.data?.success) {
+        setAlumni(res.data.data || []);
+      }
+    } catch (err) {
+      setError(err.response?.data?.message || 'Unable to load alumni profiles right now.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchAlumni();
+  }, []);
+
   return (
     <div>
       <PageBanner
@@ -40,7 +45,7 @@ export default function Alumni() {
 
       <div className="py-16 bg-white">
         <Container>
-          <div className="max-w-4xl mx-auto space-y-12">
+          <div className="max-w-5xl mx-auto space-y-12">
             <SectionHeading
               badge="Enduring Bonds"
               primaryPart="A Proud Legacy"
@@ -49,24 +54,67 @@ export default function Alumni() {
               centered
             />
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {alumniStories.map((alum, idx) => (
-                <div key={idx} className="p-6 rounded-2xl bg-[#FAFAF7] border border-gray-200 space-y-3">
-                  <div className="w-12 h-12 rounded-xl bg-[#234E78]/10 text-[#234E78] flex items-center justify-center font-bold">
-                    <GraduationCap className="w-6 h-6" />
+            {loading ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {Array.from({ length: 3 }).map((_, idx) => (
+                  <div key={idx} className="h-80 rounded-2xl bg-gray-200/70 animate-pulse" />
+                ))}
+              </div>
+            ) : error ? (
+              <div className="text-center py-12 space-y-3">
+                <p className="text-sm text-red-600">{error}</p>
+                <button
+                  onClick={fetchAlumni}
+                  className="px-4 py-2 rounded-lg bg-[#234E78] text-white text-xs font-semibold hover:bg-[#17344E] cursor-pointer"
+                >
+                  Try Again
+                </button>
+              </div>
+            ) : alumni.length === 0 ? (
+              <div className="text-center py-14 rounded-2xl bg-[#FAFAF7] border border-gray-200 text-[#646B73]">
+                <GraduationCap className="w-9 h-9 text-[#C9A66B] mx-auto mb-2" />
+                <p className="text-sm font-medium">
+                  Alumni profiles will be featured here soon.
+                </p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {alumni.map((alum) => (
+                  <div
+                    key={alum._id}
+                    className="group rounded-2xl bg-[#FAFAF7] border border-gray-200 overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 flex flex-col"
+                  >
+                    <div className="h-52 bg-gray-100 overflow-hidden relative">
+                      <img
+                        src={`${API_BASE}/alumni/${alum._id}/image`}
+                        alt={alum.name}
+                        loading="lazy"
+                        onError={(e) => {
+                          e.currentTarget.style.display = 'none';
+                        }}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                    </div>
+                    <div className="p-6 space-y-2 flex-1 flex flex-col">
+                      <h3 className="font-serif text-xl font-bold text-[#17344E]">
+                        {alum.name}
+                      </h3>
+                      <span className="text-xs font-semibold text-[#C9A66B] block">
+                        {alum.qualification}
+                      </span>
+                      {alum.profession && (
+                        <span className="text-xs font-medium text-[#234E78] block">
+                          {alum.profession}
+                        </span>
+                      )}
+                      <p className="text-xs text-[#646B73] leading-relaxed pt-1 flex-1">
+                        {alum.description}
+                      </p>
+                    </div>
                   </div>
-                  <h3 className="font-serif text-xl font-bold text-[#17344E]">
-                    {alum.name}
-                  </h3>
-                  <span className="text-xs font-semibold text-[#C9A66B] block">
-                    {alum.batch}
-                  </span>
-                  <p className="text-xs text-[#646B73] leading-relaxed">
-                    {alum.note}
-                  </p>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
 
             {/* Connect Box */}
             <div className="p-8 rounded-2xl bg-gradient-to-r from-[#234E78] to-[#17344E] text-white text-center space-y-4">

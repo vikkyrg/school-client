@@ -32,19 +32,38 @@ export default function AdmissionEnquiry() {
                 <div className="space-y-3 text-sm text-[#646B73]">
                   <div className="flex items-start gap-2.5">
                     <MapPin className="w-4 h-4 text-[#234E78] shrink-0 mt-1" />
-                    <span>#52, St. Mark's Road, Bengaluru – 560001</span>
+                    <span>
+                      <strong className="text-[#17344E] block">{institutionInfo.name}</strong>
+                      {institutionInfo.address}
+                    </span>
                   </div>
                   <div className="flex items-center gap-2.5">
                     <Phone className="w-4 h-4 text-[#234E78] shrink-0" />
-                    <span>{institutionInfo.phone}</span>
+                    <span>
+                      <a href={`tel:${institutionInfo.phone}`} className="hover:text-[#234E78]">
+                        {institutionInfo.phone}
+                      </a>
+                      {' / '}
+                      <a href={`tel:${institutionInfo.altPhone}`} className="hover:text-[#234E78]">
+                        {institutionInfo.altPhone}
+                      </a>
+                    </span>
                   </div>
                   <div className="flex items-center gap-2.5">
                     <Mail className="w-4 h-4 text-[#234E78] shrink-0" />
-                    <span>{institutionInfo.admissionEmail}</span>
+                    <a href={`mailto:${institutionInfo.email}`} className="hover:text-[#234E78]">
+                      {institutionInfo.email}
+                    </a>
                   </div>
                   <div className="flex items-start gap-2.5">
                     <Clock className="w-4 h-4 text-[#234E78] shrink-0 mt-1" />
-                    <span>Mon–Fri: 8:30 AM – 4:00 PM<br/>Sat: 8:30 AM – 1:00 PM</span>
+                    <span>
+                      Monday to Friday: 8:30 AM – 4:00 PM
+                      <br />
+                      Saturday: 8:30 AM – 1:00 PM
+                      <br />
+                      Sunday &amp; Public Holidays: Closed
+                    </span>
                   </div>
                 </div>
               </div>

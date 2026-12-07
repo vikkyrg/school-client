@@ -57,7 +57,7 @@ export default function PrimarySchool() {
               </div>
 
               <div className="pt-4">
-                <Button to="/admission-enquiry" variant="primary" icon={ArrowRight}>
+                <Button to="/admission-enquiry?division=primary" variant="primary" icon={ArrowRight}>
                   Enquire for Primary School Admission
                 </Button>
               </div>

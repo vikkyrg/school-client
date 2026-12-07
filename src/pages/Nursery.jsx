@@ -57,7 +57,7 @@ export default function Nursery() {
               </div>
 
               <div className="pt-4">
-                <Button to="/admission-enquiry" variant="primary" icon={ArrowRight}>
+                <Button to="/admission-enquiry?division=nursery" variant="primary" icon={ArrowRight}>
                   Enquire for Nursery Admission
                 </Button>
               </div>

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { CheckCircle2, AlertCircle, Loader2, Send } from 'lucide-react';
 import Button from '../common/Button';
-import { mockSubmit } from '../../services/api';
+import api from '../../services/api';
 
 export default function ContactForm() {
   const { register, handleSubmit, reset, formState: { errors } } = useForm();
@@ -14,11 +14,11 @@ export default function ContactForm() {
     setLoading(true);
     setErrorMessage('');
     try {
-      await mockSubmit(data, 'Contact Enquiry');
+      await api.post('/general-enquiries', data);
       setSuccess(true);
       reset();
     } catch (err) {
-      setErrorMessage('Could not send message. Please try again.');
+      setErrorMessage(err.response?.data?.message || 'Could not send message. Please try again.');
     } finally {
       setLoading(false);
     }

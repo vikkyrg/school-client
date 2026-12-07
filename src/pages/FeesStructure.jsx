@@ -1,13 +1,61 @@
 import PageBanner from '../components/common/PageBanner';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Container from '../components/common/Container';
 import SectionHeading from '../components/common/SectionHeading';
 import Breadcrumb from '../components/common/Breadcrumb';
 import Button from '../components/common/Button';
-import { puCombinations } from '../data/academics';
-import { Wallet, ShieldCheck, HelpCircle, ArrowRight } from 'lucide-react';
+import api from '../services/api';
+import { ArrowRight } from 'lucide-react';
+
+const formatINR = (amount) => `₹${Number(amount || 0).toLocaleString('en-IN')}`;
 
 export default function FeesStructure() {
+  const [items, setItems] = useState([]);
+  const [settings, setSettings] = useState({
+    pageTitle: 'Pre-University Course Fees (Indicative)',
+    pageDescription:
+      'Fees are structured to provide modern laboratory maintenance, computer access, and library resources without prohibitive costs.',
+    feeNote:
+      '* Note: Fee figures are approximate and subject to annual management resolution and board curriculum updates. Structured installments are available upon request at the accounts office.',
+  });
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    let mounted = true;
+    const fetchFees = async () => {
+      try {
+        const res = await api.get('/fee-structure');
+        if (mounted && res.data?.success) {
+          setItems(res.data.data || []);
+          if (res.data.settings) {
+            setSettings((prev) => ({
+              pageTitle: res.data.settings.pageTitle || prev.pageTitle,
+              pageDescription: res.data.settings.pageDescription || prev.pageDescription,
+              feeNote: res.data.settings.feeNote || prev.feeNote,
+            }));
+          }
+        }
+      } catch (err) {
+        if (mounted) {
+          setError(err.response?.data?.message || 'Unable to load fee structure right now.');
+        }
+      } finally {
+        if (mounted) setLoading(false);
+      }
+    };
+    fetchFees();
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  // Split title so the last two words get the gold highlight when matching default style
+  const titleWords = settings.pageTitle.trim().split(' ');
+  const primaryPart =
+    titleWords.length > 2 ? titleWords.slice(0, -2).join(' ') : settings.pageTitle;
+  const highlightPart = titleWords.length > 2 ? titleWords.slice(-2).join(' ') : '';
+
   return (
     <div>
       <PageBanner
@@ -23,9 +71,9 @@ export default function FeesStructure() {
           <div className="max-w-4xl mx-auto space-y-12">
             <SectionHeading
               badge="Moderate & Inclusive"
-              primaryPart="Pre-University Course"
-              highlightPart="Fees (Indicative)"
-              subtitle="Fees are structured to provide modern laboratory maintenance, computer access, and library resources without prohibitive costs."
+              primaryPart={primaryPart}
+              highlightPart={highlightPart}
+              subtitle={settings.pageDescription}
             />
 
             {/* Fee Table */}
@@ -40,42 +88,50 @@ export default function FeesStructure() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-200">
-                  <tr className="hover:bg-[#FAFAF7]">
-                    <td className="p-4 font-semibold text-[#17344E]">Science (PCMB)</td>
-                    <td className="p-4 text-[#646B73]">Physics, Chem, Maths, Biology</td>
-                    <td className="p-4 font-bold text-[#234E78]">₹46,000</td>
-                    <td className="p-4 text-[#646B73]">₹41,000</td>
-                  </tr>
-                  <tr className="hover:bg-[#FAFAF7]">
-                    <td className="p-4 font-semibold text-[#17344E]">Science (PCMC)</td>
-                    <td className="p-4 text-[#646B73]">Physics, Chem, Maths, Computer Sci</td>
-                    <td className="p-4 font-bold text-[#234E78]">₹48,500</td>
-                    <td className="p-4 text-[#646B73]">₹43,000</td>
-                  </tr>
-                  <tr className="hover:bg-[#FAFAF7]">
-                    <td className="p-4 font-semibold text-[#17344E]">Commerce (CEBA)</td>
-                    <td className="p-4 text-[#646B73]">Computer Sci, Econ, Bus, Accounts</td>
-                    <td className="p-4 font-bold text-[#234E78]">₹47,000</td>
-                    <td className="p-4 text-[#646B73]">₹42,000</td>
-                  </tr>
-                  <tr className="hover:bg-[#FAFAF7]">
-                    <td className="p-4 font-semibold text-[#17344E]">Commerce (HEBA / SEBA)</td>
-                    <td className="p-4 text-[#646B73]">History / Soc, Econ, Bus, Accounts</td>
-                    <td className="p-4 font-bold text-[#234E78]">₹44,000</td>
-                    <td className="p-4 text-[#646B73]">₹40,500</td>
-                  </tr>
+                  {loading ? (
+                    Array.from({ length: 4 }).map((_, idx) => (
+                      <tr key={idx}>
+                        <td colSpan={4} className="p-4">
+                          <div className="h-5 bg-gray-200/70 rounded animate-pulse" />
+                        </td>
+                      </tr>
+                    ))
+                  ) : error ? (
+                    <tr>
+                      <td colSpan={4} className="p-6 text-center text-red-600 text-xs">
+                        {error}
+                      </td>
+                    </tr>
+                  ) : items.length === 0 ? (
+                    <tr>
+                      <td colSpan={4} className="p-6 text-center text-[#646B73] text-sm">
+                        No fee structure records available at the moment.
+                      </td>
+                    </tr>
+                  ) : (
+                    items.map((item) => (
+                      <tr key={item._id} className="hover:bg-[#FAFAF7]">
+                        <td className="p-4 font-semibold text-[#17344E]">{item.streamName}</td>
+                        <td className="p-4 text-[#646B73]">{item.subjectCombination}</td>
+                        <td className="p-4 font-bold text-[#234E78]">
+                          {formatINR(item.firstPucFee)}
+                        </td>
+                        <td className="p-4 text-[#646B73]">{formatINR(item.secondPucFee)}</td>
+                      </tr>
+                    ))
+                  )}
                 </tbody>
               </table>
             </div>
 
-            <p className="text-xs text-[#646B73] italic">
-              * Note: Fee figures are approximate and subject to annual management resolution and board curriculum updates. Structured installments are available upon request at the accounts office.
-            </p>
+            {settings.feeNote && (
+              <p className="text-xs text-[#646B73] italic">{settings.feeNote}</p>
+            )}
 
             {/* School Fees Notice */}
             <div className="p-6 rounded-2xl bg-[#FAFAF7] border border-gray-200 space-y-3">
               <h4 className="font-serif text-xl font-bold text-[#17344E]">
-                Nursery, Primary & High School Fees
+                Nursery, Primary &amp; High School Fees
               </h4>
               <p className="text-sm text-[#646B73] leading-relaxed">
                 Fees for Stracey Memorial Nursery, Primary School (Classes 1–7), and High School (Classes 8–10) are regulated by the Stracey Memorial Education Society and kept accessible. Please contact the administrative desk on St. Mark's Road for the exact prospectus and class-wise fee schedules.
