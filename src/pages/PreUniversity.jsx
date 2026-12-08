@@ -5,7 +5,7 @@ import SectionHeading from '../components/common/SectionHeading';
 import Breadcrumb from '../components/common/Breadcrumb';
 import Button from '../components/common/Button';
 import { puCombinations } from '../data/academics';
-import puDivImage from '../assets/images/pu-div.png';
+import puDivImage from '../assets/images/pu-div.webp';
 import { GraduationCap, CheckCircle, ArrowRight, Atom, TrendingUp, Layers } from 'lucide-react';
 
 export default function PreUniversity() {

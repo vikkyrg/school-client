@@ -12,10 +12,10 @@ import {
 import Container from '../common/Container';
 
 // Import the authentic division images matching the exact reference composition
-import nurseryImg from '../../assets/images/nursery-div.png';
-import primaryImg from '../../assets/images/primary-div.png';
-import highSchoolImg from '../../assets/images/highschool-div.png';
-import puImg from '../../assets/images/pu-div.png';
+import nurseryImg from '../../assets/images/nursery-div.webp';
+import primaryImg from '../../assets/images/primary-div.webp';
+import highSchoolImg from '../../assets/images/highschool-div.webp';
+import puImg from '../../assets/images/pu-div.webp';
 
 const divisions = [
   {

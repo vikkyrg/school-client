@@ -4,7 +4,7 @@ import Container from '../components/common/Container';
 import SectionHeading from '../components/common/SectionHeading';
 import Breadcrumb from '../components/common/Breadcrumb';
 import Button from '../components/common/Button';
-import nurseryDivImage from '../assets/images/nursery-div.png';
+import nurseryDivImage from '../assets/images/nursery-div.webp';
 import { Sparkles, Heart, Smile, CheckCircle, ArrowRight } from 'lucide-react';
 
 export default function Nursery() {

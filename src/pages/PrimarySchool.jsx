@@ -4,7 +4,7 @@ import Container from '../components/common/Container';
 import SectionHeading from '../components/common/SectionHeading';
 import Breadcrumb from '../components/common/Breadcrumb';
 import Button from '../components/common/Button';
-import primaryDivImage from '../assets/images/primary-div.png';
+import primaryDivImage from '../assets/images/primary-div.webp';
 import { BookOpen, CheckCircle, ArrowRight, Award } from 'lucide-react';
 
 export default function PrimarySchool() {

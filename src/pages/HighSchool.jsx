@@ -4,7 +4,7 @@ import Container from '../components/common/Container';
 import SectionHeading from '../components/common/SectionHeading';
 import Breadcrumb from '../components/common/Breadcrumb';
 import Button from '../components/common/Button';
-import highSchoolDivImage from '../assets/images/highschool-div.png';
+import highSchoolDivImage from '../assets/images/highschool-div.webp';
 import { BookOpen, CheckCircle, ArrowRight, ShieldCheck, Microscope } from 'lucide-react';
 
 export default function HighSchool() {
